@@ -8,6 +8,21 @@ Hver PR skriver endringene sine under «Ikke utgitt». Ved en ny versjon flyttes
 
 ## [Ikke utgitt]
 
+## [1.43.0] – 2026-12-02
+
+Si fra om spillere som ikke bør være på samme lag.
+
+### Lagt til
+- I tagg-arket for en spiller kan du velge andre spillere som ikke bør være på samme lag som spilleren. Du skriver ikke hvorfor, og appen lagrer bare hvem.
+- Lagfordelingen prøver å sette slike par på hvert sitt lag. Roller (som keeper) og like store lag går fortsatt foran. Under «Fordeling» kan dere skru det av med «Ikke på samme lag».
+- Parene vises bare for trenere med tilgang til tagger, aldri på lagtavla, i lagforslagene eller for KI. De slettes som de andre parene når en spiller slutter.
+
+### Endret
+- Personvernerklæringen sier at appen lagrer slike par, og at grunnen aldri lagres.
+
+### Fikset
+- Når du velger hvem en spiller spiller godt med (eller ikke bør være på lag med), får du bare opp spillere fra samme lag. Før kunne du velge spillere fra andre lag i hovedgruppa. Par som allerede er lagret, kan du fortsatt fjerne.
+
 ## [1.42.0] – 2026-11-25
 
 Du ser hva KI gjør mens den lager opplegget.
