@@ -41,10 +41,16 @@ export async function contextFromParams(params: Promise<{ groupId: string; sub: 
   return getGroupContext(p.groupId, p.sub);
 }
 
-/** Players of the main group who can be paired, sorted by name. Pairs belong to the main group. */
-export function pairCandidates(ctx: GroupContext): { id: string; name: string }[] {
+/**
+ * Players of the main group, sorted by name: names for pairs (pairs belong to
+ * the main group), and `teams` for who can be paired here (lib/pairs.ts). On
+ * a subgroup page only that subgroup counts, so a player is paired only with
+ * players on the team shown.
+ */
+export function pairCandidates(ctx: GroupContext): { id: string; name: string; teams: string[] }[] {
+  const scope = ctx.subgroup?.id ?? null;
   return ctx.group.members
     .filter((m) => m.kind === "player")
-    .map((m) => ({ id: m.id, name: m.displayName }))
+    .map((m) => ({ id: m.id, name: m.displayName, teams: scope ? m.subgroupIds.filter((s) => s === scope) : m.subgroupIds }))
     .sort((a, b) => a.name.localeCompare(b.name, "nb"));
 }

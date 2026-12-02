@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { MAX_LEVEL, MIN_LEVEL } from "@/lib/levels";
 import { MAX_FOCUS, MAX_STRENGTHS } from "@/lib/strengths";
 import { UserError } from "@/lib/store/access";
+import { sameTeam } from "@/lib/pairs";
 import { memberNames, storedNamesProblem } from "@/lib/sensitive";
 import { addPair, addTag, removePair, removeTag, setLevel, setStrengths, type PairKind } from "@/lib/store/tags";
 
@@ -80,6 +81,9 @@ export async function setPairAction(groupId: string, memberId: string, otherId: 
       .object({ groupId: id, memberId: id, otherId: id, paired: z.boolean(), kind: z.enum(["together", "apart"]) })
       .parse({ groupId, memberId, otherId, paired, kind });
     const user = await checkMembers(v.groupId, v.memberId, v.otherId);
+    const members = user.data.groups.find((g) => g.id === v.groupId)?.members ?? [];
+    const subs = (memberId: string) => members.find((m) => m.id === memberId)?.subgroupIds ?? [];
+    if (v.paired && !sameTeam(subs(v.memberId), subs(v.otherId))) throw new UserError("Velg en spiller fra samme lag.");
     const d = await db();
     if (v.paired) await addPair(d, user.access, user.rights, v.groupId, v.memberId, v.otherId, v.kind);
     else await removePair(d, user.access, user.rights, v.groupId, v.memberId, v.otherId, v.kind);

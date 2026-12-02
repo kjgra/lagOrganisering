@@ -20,6 +20,9 @@ Si fra om spillere som ikke bør være på samme lag.
 ### Endret
 - Personvernerklæringen sier at appen lagrer slike par, og at grunnen aldri lagres.
 
+### Fikset
+- Når du velger hvem en spiller spiller godt med (eller ikke bør være på lag med), får du bare opp spillere fra samme lag. Før kunne du velge spillere fra andre lag i hovedgruppa. Par som allerede er lagret, kan du fortsatt fjerne.
+
 ## [1.42.0] – 2026-11-25
 
 Du ser hva KI gjør mens den lager opplegget.

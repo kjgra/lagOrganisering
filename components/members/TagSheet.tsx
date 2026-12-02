@@ -6,6 +6,7 @@ import { addTagAction, removeTagAction, setLevelAction, setPairAction } from "@/
 import { Icon } from "@/components/ui/icon";
 import { useToast } from "@/components/ui/toast";
 import { LEVELS } from "@/lib/levels";
+import { sameTeam } from "@/lib/pairs";
 import type { PairKind } from "@/lib/store/tags";
 
 export interface TagTarget {
@@ -23,12 +24,15 @@ export interface TagTarget {
 export interface PlayerName {
   id: string;
   name: string;
+  /** Subgroups that count on this page; only players sharing one can be paired. */
+  teams: string[];
 }
 
 /**
  * Edit a player's level, who they play well with, who they should not be on
  * the same team with (no reason is asked or stored), and their tags in a sheet.
- * `players` are the players that can be paired, and names for those already paired.
+ * `players` are the main group's players: names for those already paired, and
+ * those on the same team (subgroup) can be added.
  */
 export function TagSheet({ groupId, target, players, onClose }: { groupId: string; target: TagTarget; players: PlayerName[]; onClose: () => void }) {
   const toast = useToast();
@@ -85,7 +89,8 @@ export function TagSheet({ groupId, target, players, onClose }: { groupId: strin
       if (paired) other((ps) => ps.filter((x) => x !== id));
       if (paired) toast(kind === "apart" ? `${target.name} og ${nameOf(id)} settes på hvert sitt lag` : `${target.name} og ${nameOf(id)} spiller godt sammen`);
     });
-  const candidates = players.filter((p) => p.id !== target.memberId && !pairs.includes(p.id) && !apart.includes(p.id));
+  const own = players.find((p) => p.id === target.memberId)?.teams ?? [];
+  const candidates = players.filter((p) => p.id !== target.memberId && !pairs.includes(p.id) && !apart.includes(p.id) && sameTeam(own, p.teams));
 
   const suggestions = target.suggestions.filter((s) => !tags.some((t) => t.toLowerCase() === s.toLowerCase()));
   return (
