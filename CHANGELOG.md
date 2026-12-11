@@ -8,6 +8,13 @@ Hver PR skriver endringene sine under «Ikke utgitt». Ved en ny versjon flyttes
 
 ## [Ikke utgitt]
 
+## [1.42.1] – 2026-12-11
+
+Innlogging virker igjen når Spond sender deg en kode.
+
+### Fikset
+- Spond har begynt å sende en engangskode på e-post (eller SMS) når du logger inn. Før stoppet innloggingen da med en feilmelding. Nå ber appen deg skrive inn koden fra Spond, og du kommer rett inn. Får du ikke koden, trykk «Send ny kode». Koden er gyldig i 15 minutter.
+
 ## [1.42.0] – 2026-11-25
 
 Du ser hva KI gjør mens den lager opplegget.

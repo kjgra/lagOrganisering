@@ -1,6 +1,6 @@
 import "server-only";
 import { osloMidnight, osloParts } from "@/lib/format";
-import { SpondError, type SpondApi } from "./client";
+import { SpondError, type SpondApi, type SpondToken } from "./client";
 import type { EventsQuery, RawEvent, RawGroup, RawMember, RawProfile } from "./types";
 
 /**
@@ -17,6 +17,13 @@ export const DEMO_ACCOUNTS = [
   { email: "beate@demo.no", profileId: "P-BEATE", note: "Trener uten app-tilgang" },
   { email: "forelder@demo.no", profileId: "P-FORELDER", note: "Forelder uten trenerrolle" },
 ] as const;
+
+/**
+ * Not listed on the login page: logs in as Ann, but like a Spond account that
+ * asks for a code by e-mail after the password (tests and preview).
+ */
+export const CODE_ACCOUNT = { email: "kode@demo.no", profileId: "P-ANN", code: "123456" } as const;
+const CODE_CHALLENGE = "mock-challenge";
 
 const PROFILES: Record<string, RawProfile> = {
   "P-KJETIL": { id: "P-KJETIL", firstName: "Kjetil", lastName: "Gramstad" },
@@ -224,6 +231,10 @@ export function mockEvents(now: Date = new Date()): (RawEvent & { groupId: strin
 
 const TOKEN_PREFIX = "mock-token:";
 
+function mockToken(profileId: string): SpondToken {
+  return { token: `${TOKEN_PREFIX}${profileId}`, expiration: new Date(Date.now() + 12 * 3_600_000).toISOString() };
+}
+
 function profileOf(token: string): string {
   if (!token.startsWith(TOKEN_PREFIX)) throw new SpondError("Økten i Spond er utløpt. Logg inn på nytt.", "expired");
   return token.slice(TOKEN_PREFIX.length);
@@ -231,11 +242,24 @@ function profileOf(token: string): string {
 
 export const mockSpond: SpondApi = {
   async login(identifier, password) {
-    const acc = DEMO_ACCOUNTS.find((a) => a.email === identifier.toLowerCase());
+    const id = identifier.toLowerCase();
+    if (id === CODE_ACCOUNT.email && password === DEMO_PASSWORD) {
+      return { kind: "code", challenge: { token: CODE_CHALLENGE, channel: "email", email: CODE_ACCOUNT.email } };
+    }
+    const acc = DEMO_ACCOUNTS.find((a) => a.email === id);
     if (!acc || password !== DEMO_PASSWORD) {
       throw new SpondError("Feil e-post, mobilnummer eller passord. Sjekk og prøv igjen.", "login");
     }
-    return { token: `${TOKEN_PREFIX}${acc.profileId}`, expiration: new Date(Date.now() + 12 * 3_600_000).toISOString() };
+    return { kind: "token", token: mockToken(acc.profileId) };
+  },
+  async verifyCode(challenge, code) {
+    if (challenge.token !== CODE_CHALLENGE || code !== CODE_ACCOUNT.code) {
+      throw new SpondError("Koden stemmer ikke, eller den er utløpt. Sjekk koden eller be om en ny.", "code");
+    }
+    return { kind: "token", token: mockToken(CODE_ACCOUNT.profileId) };
+  },
+  async resendCode(challenge) {
+    return challenge;
   },
   async profile(token) {
     return PROFILES[profileOf(token)];
