@@ -16,6 +16,7 @@ Nyttige filer: `R/spond_client.R`, `R/fct_*.R`, `R/data_store.R`, `R/mod_*.R`, `
 ## Tekniske beslutninger
 - Ingen Supabase Auth: innlogging er via Spond. Databasen brukes bare fra server med service role; RLS på alle tabeller uten policies (stenger anon/authenticated). Tilgang håndheves i server-koden mot Spond-gruppene.
 - Sesjon: kryptert httpOnly-cookie (Spond-token + profil-ID), `secure`, `sameSite=lax`. Passord lagres/logges aldri.
+- Kode fra Spond (tofaktor): utfordringen fra Spond ligger kryptert i en egen httpOnly-cookie i 15 minutter mellom passord- og kodesteget. Selve koden lagres ikke.
 - Personvern som før: databasen lagrer bare Spond-ID-er, aldri navn/kontaktinfo. Navn hentes fra Spond ved visning. Avslagsmeldinger, fødselsdato osv. kastes.
 - Mock-modus (`SPOND_MOCK=1`) med fiktive Spond-data, så appen kan kjøres og testes uten Spond. Brukes i CI og i sky-økten.
 - Data: start med tomt skjema, ingen import fra gammel database.

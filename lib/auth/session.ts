@@ -30,7 +30,8 @@ export interface Session {
 
 let keyCache: { secret: string; key: Uint8Array } | null = null;
 
-async function key(): Promise<Uint8Array> {
+/** The SESSION_SECRET-derived key, also used for the login code step. */
+export async function key(): Promise<Uint8Array> {
   const secret = env().SESSION_SECRET;
   if (keyCache?.secret === secret) return keyCache.key;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));

@@ -9,3 +9,4 @@ export function spond(): SpondApi {
 }
 
 export { SpondError } from "./client";
+export type { SpondChallenge, SpondToken } from "./client";

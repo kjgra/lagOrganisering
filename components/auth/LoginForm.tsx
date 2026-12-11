@@ -1,14 +1,82 @@
 "use client";
 
-import { CircleAlert, Eye, EyeOff, Lock } from "lucide-react";
+import { CircleAlert, CircleCheck, Eye, EyeOff, Lock, Mail, MessageSquare } from "lucide-react";
 import { useActionState, useState } from "react";
-import { login, type LoginState } from "@/app/(auth)/logg-inn/actions";
+import { cancelCode, login, resendCode, verifyCode, type LoginState } from "@/app/(auth)/logg-inn/actions";
 import { Icon } from "@/components/ui/icon";
 
-/** Login with the Spond account (e-mail or mobile number + password). */
+/** One action for both steps; the pressed button («op») or the hidden «step» picks the server action. */
+async function step(prev: LoginState, form: FormData): Promise<LoginState> {
+  switch (form.get("op") ?? form.get("step")) {
+    case "code":
+      return verifyCode(prev, form);
+    case "resend":
+      return resendCode();
+    case "cancel":
+      return cancelCode();
+    default:
+      return login(prev, form);
+  }
+}
+
+/**
+ * Login with the Spond account (e-mail or mobile number + password). If
+ * Spond sends a one-time code by e-mail or SMS, the form asks for it.
+ */
 export function LoginForm({ notice, demoAccounts }: { notice?: string; demoAccounts?: { email: string; note: string }[] }) {
-  const [state, action, pending] = useActionState<LoginState, FormData>(login, { status: "idle" });
+  const [state, action, pending] = useActionState<LoginState, FormData>(step, { status: "idle" });
   const [show, setShow] = useState(false);
+
+  if (state.status === "code") {
+    const where = state.channel === "sms" ? "på SMS" : "til e-posten din";
+    return (
+      <form className="nm-login__card" action={action} noValidate>
+        <input type="hidden" name="step" value="code" />
+        <h2 style={{ margin: 0, fontSize: "var(--fs-title)", lineHeight: "var(--lh-title)" }}>Skriv inn koden</h2>
+        <div className="nm-note">
+          <Icon icon={state.channel === "sms" ? MessageSquare : Mail} />
+          <span>
+            Spond har sendt deg en kode {where}. Koden er gyldig i 15 minutter. Den kommer fra Spond, ikke fra denne appen.
+          </span>
+        </div>
+        {state.message ? (
+          <div className="nm-alert" role="alert">
+            <Icon icon={CircleAlert} />
+            <span>{state.message}</span>
+          </div>
+        ) : state.info ? (
+          <div className="nm-note" role="status">
+            <Icon icon={CircleCheck} />
+            <span>{state.info}</span>
+          </div>
+        ) : null}
+        <label className="nm-field">
+          <span className="nm-field__label">Kode fra Spond</span>
+          <input
+            className="nm-input"
+            name="code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={8}
+            placeholder="123456"
+            autoFocus
+            required
+          />
+        </label>
+        <button className="nm-btn nm-btn--primary nm-btn--lg nm-btn--block" type="submit" aria-busy={pending} disabled={pending}>
+          {pending ? "Sjekker …" : "Logg inn"}
+        </button>
+        <button className="nm-btn nm-btn--secondary nm-btn--block" type="submit" name="op" value="resend" disabled={pending}>
+          Send ny kode
+        </button>
+        <button className="nm-btn nm-btn--ghost nm-btn--block" type="submit" name="op" value="cancel" disabled={pending}>
+          Avbryt
+        </button>
+      </form>
+    );
+  }
 
   if (state.status === "no_role" || state.status === "no_app") {
     return (
