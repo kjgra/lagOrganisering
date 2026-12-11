@@ -8,7 +8,7 @@ Hver PR skriver endringene sine under «Ikke utgitt». Ved en ny versjon flyttes
 
 ## [Ikke utgitt]
 
-## [1.43.0] – 2026-12-02
+## [1.43.0] – 2026-12-11
 
 Si fra om spillere som ikke bør være på samme lag.
 
@@ -22,6 +22,13 @@ Si fra om spillere som ikke bør være på samme lag.
 
 ### Fikset
 - Når du velger hvem en spiller spiller godt med (eller ikke bør være på lag med), får du bare opp spillere fra samme lag. Før kunne du velge spillere fra andre lag i hovedgruppa. Par som allerede er lagret, kan du fortsatt fjerne.
+
+## [1.42.1] – 2026-12-11
+
+Innlogging virker igjen når Spond sender deg en kode.
+
+### Fikset
+- Spond har begynt å sende en engangskode på e-post (eller SMS) når du logger inn. Før stoppet innloggingen da med en feilmelding. Nå ber appen deg skrive inn koden fra Spond, og du kommer rett inn. Får du ikke koden, trykk «Send ny kode». Koden er gyldig i 15 minutter.
 
 ## [1.42.0] – 2026-11-25
 
