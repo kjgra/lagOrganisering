@@ -8,10 +8,10 @@ test("an account where Spond sends a code asks for it and then logs in", async (
 
   await page.getByLabel("Kode fra Spond").fill("000000");
   await page.getByRole("button", { name: "Logg inn" }).click();
-  await expect(page.getByRole("alert")).toContainText("Koden stemmer ikke");
+  await expect(page.locator(".nm-alert")).toContainText("Koden stemmer ikke");
 
   await page.getByRole("button", { name: "Send ny kode" }).click();
-  await expect(page.getByRole("status")).toContainText("Ny kode er sendt");
+  await expect(page.locator(".nm-note[role=status]")).toContainText("Ny kode er sendt");
 
   await page.getByLabel("Kode fra Spond").fill("123456");
   await page.getByRole("button", { name: "Logg inn" }).click();
